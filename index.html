@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrushMeter - by Mr. Robiul</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            text-align: center;
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+        
+        body.dark {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 25px;
+            max-width: 400px;
+            margin: 20px auto;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .dark .card {
+            background: rgba(30, 30, 50, 0.95);
+            color: white;
+        }
+        
+        #captureArea {
+            padding: 10px;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        h1 { color: #e91e63; font-weight: 700; font-size: 32px; }
+        .heart-icon { display: inline-block; animation: heartbeat 1.5s infinite; }
+        .tagline { color: #606770; margin: 5px 0 25px 0; }
+        .dark .tagline { color: #aaa; }
+        
+        input {
+            width: 100%; padding: 16px; margin: 10px 0; border: 2px solid #ffcdd2;
+            border-radius: 15px; font-size: 16px; text-align: center;
+            font-family: 'Hind Siliguri', sans-serif; transition: all 0.3s;
+        }
+        
+        input:focus { outline: none; border-color: #e91e63; transform: scale(1.02); }
+        .dark input { background: #2a2a4a; color: white; border-color: #444; }
+        
+        button {
+            background: linear-gradient(135deg, #e91e63, #ff6b9d);
+            color: white; padding: 16px 20px; border: none; border-radius: 15px;
+            font-size: 18px; width: 100%; margin-top: 15px; cursor: pointer;
+            font-weight: 700; font-family: 'Hind Siliguri', sans-serif; transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(233, 30, 99, 0.4);
+        }
+        
+        button:active { transform: scale(0.95); }
+        
+        .result {
+            background: linear-gradient(135deg, #fff0f3, #ffe4e9);
+            padding: 25px; border-radius: 20px; margin: 25px 0; display: none;
+        }
+        
+        .dark .result { background: linear-gradient(135deg, #2a2a4a, #1e1e3a); }
+        .progress-bar { width: 100%; height: 20px; background: #ffcdd2; border-radius: 10px; overflow: hidden; margin: 15px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #e91e63, #ff6b9d); width: 0%; transition: width 1.5s ease; }
+        .result h2 { color: #e91e63; font-size: 50px; margin: 10px 0; font-weight: 700; }
+        .result p { color: #333; font-size: 16px; }
+        .dark .result p { color: #ddd; }
+        
+        .btn-group { display: flex; gap: 10px; }
+        .share-btn { background: #25D366; box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4); }
+        .download-btn { background: #1877f2; box-shadow: 0 5px 15px rgba(24, 119, 242, 0.4); }
+        
+        .watermark { font-size: 12px; color: #e91e63; margin-top: 15px; font-weight: 600; }
+        .footer { margin-top: 20px; color: #8a8d91; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+        .theme-toggle { background: none; border: 2px solid #e91e63; color: #e91e63; padding: 5px 15px; border-radius: 20px; font-size: 12px; width: auto; margin: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div id="captureArea">
+            <h1>CrushMeter <span class="heart-icon">❤️</span></h1>
+            <p class="tagline">তোমাদের ম্যাচ কত পার্সেন্ট?</p>
+            
+            <input type="text" id="yourName" placeholder="তোমার নাম">
+            <input type="text" id="crushName" placeholder="ক্রাশের নাম">
+            <button onclick="checkMatch()">ম্যাচ চেক করো</button>
+            
+            <div class="result" id="resultBox">
+                <p id="namesDisplay"></p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+                <h2 id="percentage">0%</h2>
+                <p id="reason">কারণ দেখাচ্ছি...</p>
+                <p class="watermark">CrushMeter by Mr. Robiul</p>
+            </div>
+        </div>
+
+        <div class="btn-group" id="actionBtns" style="display:none;">
+            <button class="download-btn" onclick="downloadImage()">📥 ছবি সেভ করো</button>
+            <button class="share-btn" onclick="shareResult()">📱 টেক্সট কপি</button>
+        </div>
+
+        <div class="footer">
+            <span>Developer: Mr. Robiul</span>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙/☀️</button>
+        </div>
+    </div>
+
+    <script>
+        const reasons = [
+            "তোমাদের হাসি সেম", "দুইজনই রাত জাগো", "দুইজনেরই বিরিয়ানি ফেভারিট",
+            "তোমাদের চোখের ভাষা এক", "কপালের লেখন আছে", "দুইজনই কিপটা 😂",
+            "তোমরা একই গান শুনো", "দুইজনেরই ঘুম আসে না", "নসিবে থাকলে হবে",
+            "তোমাদের ভাইব মিলে গেছে", "দুইজনই স্যাড পোস্ট দেও", "এনার্জি ম্যাচ করে"
+        ];
+
+        let currentMatch = 0, names = "";
+
+        function checkMatch() {
+            let name1 = document.getElementById('yourName').value.trim();
+            let name2 = document.getElementById('crushName').value.trim();
+            
+            if(name1 && name2) {
+                names = name1 + " ❤️ " + name2;
+                let sum = name1.length + name2.length + name1.charCodeAt(0);
+                currentMatch = (sum * 7 + 23) % 31 + 70;
+                let randomReason = reasons[sum % reasons.length];
+                
+                document.getElementById('resultBox').style.display = 'block';
+                document.getElementById('actionBtns').style.display = 'flex';
+                document.getElementById('namesDisplay').innerText = names;
+                document.getElementById('percentage').innerText = '0%';
+                document.getElementById('progressBar').style.width = '0%';
+                
+                setTimeout(() => {
+                    document.getElementById('percentage').innerText = currentMatch + '% ম্যাচ';
+                    document.getElementById('progressBar').style.width = currentMatch + '%';
+                    document.getElementById('reason').innerText = 'কারণ: ' + randomReason;
+                }, 100);
+            } else {
+                alert('দুইটা নামই লিখো বস');
+            }
+        }
+        
+        function downloadImage() {
+            let captureElement = document.getElementById('captureArea');
+            html2canvas(captureElement, { scale: 2, backgroundColor: null }).then(canvas => {
+                let link = document.createElement('a');
+                link.download = 'CrushMeter_' + currentMatch + '%.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+        
+        function shareResult() {
+            let text = `${names} = ${currentMatch}% ম্যাচ ❤️\n\nCrushMeter দিয়ে চেক করলাম\nDeveloper: Mr. Robiul`;
+            navigator.clipboard.writeText(text);
+            alert('কপি হয়ে গেছে! এখন স্টোরিতে পেস্ট করো');
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+        }
+    </script>
+
+</body>
+</html>
